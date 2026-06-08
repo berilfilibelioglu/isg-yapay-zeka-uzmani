@@ -1,0 +1,15 @@
+# Python & Ortam
+venv/
+__pycache__/
+*.pyc
+
+# Veri & Modeller (Bunlar çok büyük, GitHub'a atılmaz!)
+data/raw/
+models/isg_nlp_model/
+
+# Frontend (Eğer arayüzü aynı klasörde kurduysan)
+node_modules/
+.next/
+
+# Güvenlik
+.env

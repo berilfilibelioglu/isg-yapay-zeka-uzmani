@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İSG NLP - Yapay Zeka Uzmanı</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .logo {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 150px;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result-container.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .result-icon {
+            font-size: 30px;
+            margin-right: 15px;
+        }
+
+        .result-header h2 {
+            color: #333;
+            font-size: 18px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 14px;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .result-value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .confidence-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 14px;
+            padding: 12px;
+            background: #f8d7da;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-healthy {
+            background: #28a745;
+        }
+
+        .status-unhealthy {
+            background: #dc3545;
+        }
+
+        .api-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 16px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🤖</div>
+            <h1>İSG Yapay Zeka Uzmanı</h1>
+            <p>İş Sağlığı ve Güvenliği Olaylarını Otomatik Sınıflandır</p>
+        </div>
+
+        <form id="predictionForm">
+            <div class="form-group">
+                <label for="incidentText">Kaza Senaryosunu Yazın:</label>
+                <textarea 
+                    id="incidentText" 
+                    placeholder="Örnek: İşçi merdivenden düşerek sağ koluna kırık aldı..."
+                    required
+                ></textarea>
+            </div>
+
+            <button type="submit" id="submitBtn">🔍 Analiz Et</button>
+        </form>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px; color: #666;">Analiz ediliyor...</p>
+        </div>
+
+        <div class="result-container" id="resultContainer">
+            <div class="result-header">
+                <div class="result-icon">🏷️</div>
+                <h2>Analiz Sonucu</h2>
+            </div>
+
+            <div class="result-row">
+                <span class="result-label">Olay Türü:</span>
+                <span class="result-value" id="eventType">-</span>
+            </div>
+
+            <div class="result-row">
+                <span class="result-label">Vücut Bölgesi:</span>
+                <span class="result-value" id="bodyPart">-</span>
+            </div>
+
+            <div class="result-row">
+                <span class="result-label">Sebep:</span>
+                <span class="result-value" id="cause">-</span>
+            </div>
+
+            <div class="result-row">
+                <span class="result-label">Güven Skoru:</span>
+                <div style="flex: 1; text-align: right;">
+                    <div style="color: #333; font-weight: 500; margin-bottom: 4px;">
+                        <span id="confidencePercent">0</span>%
+                    </div>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" id="confidenceFill" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 15px;">
+                <span class="status-badge" id="statusBadge">-</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="api-status" id="apiStatus">
+        <span class="status-indicator" id="statusIndicator"></span>
+        <span id="statusText">Kontrol ediliyor...</span>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+        const form = document.getElementById('predictionForm');
+        const textarea = document.getElementById('incidentText');
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+        const resultContainer = document.getElementById('resultContainer');
+        const errorMessage = document.getElementById('errorMessage');
+        const apiStatus = document.getElementById('apiStatus');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const statusText = document.getElementById('statusText');
+
+        // API durumunu kontrol et
+        async function checkApiStatus() {
+            try {
+                const response = await fetch(`${API_URL}/`, {
+                    method: 'GET'
+                });
+                
+                if (response.ok) {
+                    statusIndicator.classList.remove('status-unhealthy');
+                    statusIndicator.classList.add('status-healthy');
+                    statusText.textContent = 'Backend Bağlı';
+                } else {
+                    statusIndicator.classList.remove('status-healthy');
+                    statusIndicator.classList.add('status-unhealthy');
+                    statusText.textContent = 'Backend Hatası';
+                }
+            } catch (error) {
+                statusIndicator.classList.remove('status-healthy');
+                statusIndicator.classList.add('status-unhealthy');
+                statusText.textContent = 'Backend Bağlanamadı';
+            }
+        }
+
+        // Sayfa yüklendiğinde API durumunu kontrol et
+        checkApiStatus();
+        
+        // Her 5 saniyede bir API durumunu kontrol et
+        setInterval(checkApiStatus, 5000);
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const text = textarea.value.trim();
+            
+            if (!text) {
+                showError('Lütfen bir kaza senaryosu girin.');
+                return;
+            }
+
+            // UI güncelle
+            loading.classList.add('show');
+            resultContainer.classList.remove('show');
+            errorMessage.classList.remove('show');
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${API_URL}/predict`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Hata: ${response.status}`);
+                }
+
+                const result = await response.json();
+                displayResult(result);
+                loading.classList.remove('show');
+                resultContainer.classList.add('show');
+
+            } catch (error) {
+                loading.classList.remove('show');
+                showError(`Backend bağlantı hatası: ${error.message}`);
+                console.error('Error:', error);
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        function displayResult(result) {
+            document.getElementById('eventType').textContent = result.event_type || '-';
+            document.getElementById('bodyPart').textContent = result.body_part || '-';
+            document.getElementById('cause').textContent = result.cause || '-';
+            
+            const confidence = result.confidence_score || 0;
+            const confidencePercent = Math.round(confidence * 100);
+            
+            document.getElementById('confidencePercent').textContent = confidencePercent;
+            document.getElementById('confidenceFill').style.width = `${confidencePercent}%`;
+
+            const statusBadge = document.getElementById('statusBadge');
+            if (confidence >= 0.60) {
+                statusBadge.textContent = '✅ Güvenilir Teşhis';
+                statusBadge.className = 'status-badge status-success';
+            } else {
+                statusBadge.textContent = '⚠️ Karar Verilemedi';
+                statusBadge.className = 'status-badge status-warning';
+            }
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('show');
+        }
+
+        // Textarea otomatik boylandır
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 300) + 'px';
+        });
+    </script>
+</body>
+</html>
