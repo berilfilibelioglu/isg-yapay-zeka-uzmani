@@ -1,64 +1,31 @@
-# src/model/train.py
-import os
 import pandas as pd
-import spacy
-from spacy.training import Example
+from sentence_transformers import SentenceTransformer
+from sklearn.linear_model import LogisticRegression
+import joblib
+import os
 
-def train_isg_model():
-    print("🧠 Yapay Zeka (NLP) model eğitim süreci başlatılıyor...")
+def train_semantic_model():
+    print("1. Veri seti yükleniyor...")
+    # Dosya yolunu kendi klasör yapına göre kontrol et
+    df = pd.read_csv("data/processed/isg_notifications.csv", on_bad_lines='skip', engine='python') 
+    X_text = df["text"].tolist()
+    y = df["event_type"].tolist()
+
+    print("2. Semantik Dil Modeli yükleniyor... (MiniLM)")
+    embedder = SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2')
+
+    print("3. Metinler matematiksel anlama (vektörlere) çevriliyor... (Biraz sürebilir)")
+    X_embeddings = embedder.encode(X_text, show_progress_bar=True)
+
+    print("4. Yapay Zeka sınıflandırıcısı eğitiliyor...")
+    clf = LogisticRegression(max_iter=2000)
+    clf.fit(X_embeddings, y)
+
+    print("5. Yeni model kaydediliyor...")
+    os.makedirs("models/isg_nlp_model", exist_ok=True)
+    joblib.dump(clf, "models/isg_nlp_model/isg_semantic_classifier.pkl")
     
-    # 1. Ürettiğimiz ham test verisini okuyalım
-    csv_path = os.path.join("data", "raw", "isg_notifications.csv")
-    if not os.path.exists(csv_path):
-        print(f"❌ Hata: {csv_path} bulunamadı! Lütfen önce generate_data.py dosyasını çalıştırın.")
-        return
-        
-    df = pd.read_csv(csv_path)
-    print(f"📊 {len(df)} adet İSG bildirimi eğitim için başarıyla yüklendi.")
-    
-    # 2. Boş bir Türkçe NLP modeli oluşturalım
-    nlp = spacy.blank("tr")
-    
-    # 3. Modele metin sınıflandırma (textcat) yeteneği ekleyelim
-    if "textcat" not in nlp.pipe_names:
-        textcat = nlp.add_pipe("textcat", last=True)
-    else:
-        textcat = nlp.get_pipe("textcat")
-        
-    # Benzersiz kaza türlerini (etiketleri) yapay zekaya tanıtalım
-    unique_labels = df["event_type"].unique()
-    for label in unique_labels:
-        textcat.add_label(label)
-        print(f"🏷️ Yapay zekaya yeni kategori tanımlandı: {label}")
-        
-    # 4. Verileri SpaCy'nin anlayacağı eğitim formatına dönüştürelım
-    train_data = []
-    for _, row in df.iterrows():
-        text = row["text"]
-        label = row["event_type"]
-        
-        cats = {l: 0.0 for l in unique_labels}
-        cats[label] = 1.0  # Doğru olan kaza türünü 1, diğerlerini 0 yapıyoruz
-        
-        train_data.append((text, {"cats": cats}))
-        
-    # 5. Modeli Eğitmeye Başlayalım (Training Loop)
-    print("🏋️ Yapay zeka modeli şu an eğitiliyor, lütfen bekleyin...")
-    optimizer = nlp.begin_training()
-    
-    # Verimiz küçük olduğu için 10 tur (epoch) döndürmek yeterli
-    for epoch in range(10):
-        losses = {}
-        for text, annotations in train_data:
-            doc = nlp.make_doc(text)
-            example = Example.from_dict(doc, annotations)
-            nlp.update([example], sgd=optimizer, losses=losses)
-        print(f"🔄 Tur {epoch+1}/10 - Hata Payı (Loss): {losses['textcat']:.4f}")
-        
-    # 6. Eğitilen Akıllı Modeli Diske Kaydedelim
-    output_dir = os.path.join("models", "isg_nlp_model")
-    nlp.to_disk(output_dir)
-    print(f"🎉 Zafer! Yapay zeka modelimiz başarıyla eğitildi ve '{output_dir}' klasörüne kaydedildi!")
+    print("✅ EĞİTİM TAMAMLANDI! Sistem artık kelimeleri değil, anlamları okuyor.")
 
 if __name__ == "__main__":
-    train_isg_model()
+    train_semantic_model()
