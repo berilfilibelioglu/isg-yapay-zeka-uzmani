@@ -12,6 +12,7 @@ Kullanim:
 """
 
 import json
+import os
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -28,11 +29,12 @@ OUTPUT_PATH  = PROJECT_ROOT / "data/clean/questions_labeled.jsonl"
 # ---------------------------------------------------------------------------
 # vLLM baglantisi
 # ---------------------------------------------------------------------------
-VLLM_API_URL = "http://192.168.35.24:8000/v1"
-MODEL_NAME   = "Qwen/Qwen3.5-9B"
-MAX_WORKERS  = 16
+VLLM_BASE_URL = os.getenv("VLLM_BASE_URL", "http://localhost:8000/v1")
+MODEL_NAME    = os.getenv("VLLM_MODEL",    "Qwen/Qwen3.5-9B")
+VLLM_API_KEY  = os.getenv("VLLM_API_KEY",  "token-yok")
+MAX_WORKERS   = int(os.getenv("VLLM_WORKERS", "16"))
 
-client = OpenAI(base_url=VLLM_API_URL, api_key="token-yok")
+client = OpenAI(base_url=VLLM_BASE_URL, api_key=VLLM_API_KEY)
 
 # ---------------------------------------------------------------------------
 # System prompt
@@ -172,7 +174,7 @@ def main() -> None:
 
     total = len(records)
     print(f"[2/5] Toplam {total} satir yuklendi.")
-    print(f"[3/5] Model: {MODEL_NAME}  |  Sunucu: {VLLM_API_URL}  |  Workers: {MAX_WORKERS}")
+    print(f"[3/5] Model: {MODEL_NAME}  |  Sunucu: {VLLM_BASE_URL}  |  Workers: {MAX_WORKERS}")
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
