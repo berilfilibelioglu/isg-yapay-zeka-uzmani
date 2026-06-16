@@ -1,24 +1,27 @@
-import joblib
-from sentence_transformers import SentenceTransformer
+"""
+Tahmin katmanı.
+Model yükleme, offline konfigürasyonu ve bütünlük doğrulaması
+model_loader modülü tarafından yönetilir.
+"""
 import numpy as np
-import os
 
-# Mevcut dosyanın konumundan kök dizine gitmek için:
-# src/model/predict.py -> ../../models/...
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-MODEL_PATH = os.path.join(BASE_DIR, "models", "isg_nlp_model", "isg_semantic_classifier.pkl")
-print("Tahmin motoru ve Semantik Model (Embedder) ayağa kaldırılıyor...")
-embedder = SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2')
-classifier = joblib.load(MODEL_PATH)
+# Bu import, offline env variable'larını model yüklenmeden önce tetikler.
+from src.model import model_loader  # noqa: F401
 
-def predict_isg_incident(text: str):
+
+def predict_isg_incident(text: str) -> tuple[str, float]:
     """
     Kullanıcıdan gelen metni anlamsal vektöre çevirir ve kategorisini tahmin eder.
+
+    Returns:
+        (kategori_adı, güven_skoru) tuple'ı
     """
-    embedding = embedder.encode([text])
-    prediction = classifier.predict(embedding)[0]
-    
+    embedder   = model_loader.get_embedder()
+    classifier = model_loader.get_classifier()
+
+    embedding    = embedder.encode([text], show_progress_bar=False)
+    prediction   = classifier.predict(embedding)[0]
     probabilities = classifier.predict_proba(embedding)[0]
-    confidence = float(np.max(probabilities))
+    confidence   = float(np.max(probabilities))
 
     return prediction, confidence

@@ -1,0 +1,14 @@
+{
+  "name": "paraphrase-multilingual-MiniLM-L12-v2",
+  "source": "huggingface",
+  "required_files": [
+    "README.md",
+    "config.json",
+    "config_sentence_transformers.json",
+    "model.safetensors",
+    "modules.json",
+    "sentence_bert_config.json",
+    "tokenizer.json",
+    "tokenizer_config.json"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "classifier": {
+    "name": "isg_semantic_classifier",
+    "active_version": "v1.0.0.pkl",
+    "format": "pkl"
+  },
+  "embedder": {
+    "name": "paraphrase-multilingual-MiniLM-L12-v2"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "isg_semantic_classifier",
+  "format": "pkl",
+  "active_version": "v1.0.0.pkl",
+  "sha256": "f91f84811c895346b5305fcff6544ce4fc25926cbea20b30cd747154621fd166",
+  "migration_note": "Gelecek: skops formatına geçiş planlandı"
+}

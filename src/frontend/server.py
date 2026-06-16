@@ -25,10 +25,10 @@ if __name__ == '__main__':
     httpd = HTTPServer(server_address, MyHTTPRequestHandler)
     
     print("=" * 60)
-    print("🌐 Frontend Sunucusu Başlatıldı!")
+    print(" Frontend Sunucusu Başlatıldı!")
     print("=" * 60)
-    print("📍 Adres: http://localhost:3000")
-    print("🔴 Durdurmak için: Ctrl + C")
+    print(" Adres: http://localhost:3000")
+    print(" Durdurmak için: Ctrl + C")
     print("=" * 60)
     
     httpd.serve_forever()
