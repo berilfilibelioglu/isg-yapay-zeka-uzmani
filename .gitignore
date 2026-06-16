@@ -6,6 +6,8 @@ __pycache__/
 # Veri & Modeller (Bunlar çok büyük, GitHub'a atılmaz!)
 data/raw/
 models/isg_nlp_model/
+models/embedder/**/*.safetensors
+models/embedder/**/*.bin
 
 # Frontend (Eğer arayüzü aynı klasörde kurduysan)
 node_modules/
